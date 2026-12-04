@@ -1,493 +1,630 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AI Scenario Modifier Tool</title>
-    <style>
-        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
-        
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Springpod Scenario Modifier</title>
+<meta name="description" content="Turn a Springpod scenario into a prompt that adapts it to a new job while keeping its lessons.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --chalk: #F2F3F6;
+    --paper: #FFFFFF;
+    --ink: #1F1D45;
+    --slate: #686C84;
+    --rule: #D8DAE4;
+    --violet: #4B3FD6;
+    --violet-dark: #3A2FB8;
+    --highlight: #FFE55C;
+    --highlight-soft: #FFF3A8;
 
-        body {
-            font-family: 'Poppins', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
-            min-height: 100vh;
-            padding: 20px;
-        }
+    --display: 'Bricolage Grotesque', 'Instrument Sans', system-ui, sans-serif;
+    --ui: 'Instrument Sans', system-ui, -apple-system, sans-serif;
+    --mono: 'IBM Plex Mono', ui-monospace, Menlo, monospace;
+  }
 
-        .container {
-            max-width: 1200px;
-            margin: 0 auto;
-            background: rgba(255, 255, 255, 0.95);
-            border-radius: 20px;
-            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
-            overflow: hidden;
-        }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
 
-        .header {
-            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
-            color: white;
-            padding: 30px;
-            text-align: center;
-        }
+  html { -webkit-text-size-adjust: 100%; }
 
-        .header h1 {
-            font-size: 2.5rem;
-            margin-bottom: 10px;
-            font-weight: 700;
-        }
+  body {
+    font-family: var(--ui);
+    font-size: 16px;
+    line-height: 1.5;
+    color: var(--ink);
+    background: var(--chalk);
+    min-height: 100vh;
+  }
 
-        .header p {
-            font-size: 1.1rem;
-            opacity: 0.9;
-        }
+  :focus-visible {
+    outline: 3px solid var(--violet);
+    outline-offset: 2px;
+  }
 
-        .main-content {
-            padding: 40px;
-        }
+  /* ---------- Header ---------- */
+  .masthead {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 28px 32px 24px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 24px 48px;
+    align-items: end;
+  }
 
-        .section {
-            margin-bottom: 30px;
-            background: white;
-            border-radius: 15px;
-            padding: 25px;
-            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
-            border: 1px solid rgba(0, 0, 0, 0.05);
-        }
+  .product {
+    grid-column: 1 / -1;
+    font-family: var(--display);
+    font-weight: 700;
+    font-size: 1.625rem;
+    line-height: 1.2;
+    letter-spacing: -0.015em;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
 
-        .section h3 {
-            color: #2c3e50;
-            margin-bottom: 15px;
-            font-size: 1.3rem;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
+  .product-mark {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    background: var(--ink);
+    position: relative;
+    flex: none;
+  }
+  .product-mark::after {
+    content: "";
+    position: absolute;
+    left: 7px; right: 7px; bottom: 8px;
+    height: 7px;
+    background: var(--highlight);
+    border-radius: 1px;
+  }
 
-        .icon {
-            width: 24px;
-            height: 24px;
-            background: linear-gradient(135deg, #5dade2 0%, #48c9b0 100%);
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: white;
-            font-weight: bold;
-        }
+  /* ---------- Workbench ---------- */
+  .bench {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 0 32px 80px;
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    gap: 56px;
+    align-items: start;
+  }
 
-        textarea {
-            width: 100%;
-            min-height: 200px;
-            padding: 15px;
-            border: 2px solid #e1e8ed;
-            border-radius: 10px;
-            font-size: 14px;
-            line-height: 1.6;
-            resize: vertical;
-            transition: border-color 0.3s ease;
-            font-family: 'Poppins', sans-serif;
-        }
+  .steps { list-style: none; }
 
-        textarea:focus {
-            outline: none;
-            border-color: #5dade2;
-            box-shadow: 0 0 0 3px rgba(93, 173, 226, 0.1);
-        }
+  .step {
+    display: grid;
+    grid-template-columns: 36px minmax(0, 1fr);
+    column-gap: 16px;
+    padding: 28px 0;
+    border-top: 1px solid var(--rule);
+  }
+  .step:first-child { border-top-color: var(--ink); border-top-width: 2px; }
 
-        input[type="text"] {
-            width: 100%;
-            padding: 12px 15px;
-            border: 2px solid #e1e8ed;
-            border-radius: 10px;
-            font-size: 14px;
-            transition: border-color 0.3s ease;
-        }
+  .step-num {
+    font-family: var(--display);
+    font-weight: 700;
+    font-size: 1.25rem;
+    line-height: 1.4;
+    color: var(--slate);
+  }
+  .step.is-done .step-num { color: var(--ink); }
 
-        input[type="text"]:focus {
-            outline: none;
-            border-color: #5dade2;
-            box-shadow: 0 0 0 3px rgba(93, 173, 226, 0.1);
-        }
+  .step label,
+  .step .label {
+    display: block;
+    font-family: var(--display);
+    font-weight: 500;
+    font-size: 1.25rem;
+    line-height: 1.4;
+    letter-spacing: -0.01em;
+  }
 
-        .button {
-            background: linear-gradient(135deg, #5dade2 0%, #48c9b0 100%);
-            color: white;
-            border: none;
-            padding: 15px 30px;
-            border-radius: 10px;
-            font-size: 16px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            width: 100%;
-            margin-top: 20px;
-        }
+  .optional {
+    font-family: var(--ui);
+    font-size: 0.875rem;
+    font-weight: 400;
+    color: var(--slate);
+    letter-spacing: 0;
+    margin-left: 6px;
+  }
 
-        .button:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 10px 20px rgba(93, 173, 226, 0.3);
-        }
+  .hint {
+    color: var(--slate);
+    font-size: 0.9375rem;
+    margin: 2px 0 14px;
+  }
 
-        .button:disabled {
-            opacity: 0.6;
-            cursor: not-allowed;
-            transform: none;
-        }
+  textarea,
+  input[type="text"] {
+    width: 100%;
+    font: inherit;
+    font-size: 1rem;
+    color: var(--ink);
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-radius: 8px;
+    padding: 12px 14px;
+    transition: border-color .15s ease, box-shadow .15s ease;
+  }
+  textarea { min-height: 180px; resize: vertical; line-height: 1.55; }
+  #preserveText { min-height: 110px; }
 
-        .tags {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 10px;
-            margin-top: 15px;
-        }
+  textarea::placeholder,
+  input::placeholder { color: #9A9DB0; }
 
-        .tag {
-            background: #f8f9fa;
-            border: 2px solid #e9ecef;
-            border-radius: 20px;
-            padding: 8px 15px;
-            font-size: 14px;
-            cursor: pointer;
-            transition: all 0.3s ease;
-        }
+  textarea:focus,
+  input[type="text"]:focus {
+    outline: none;
+    border-color: var(--violet);
+    box-shadow: 0 0 0 3px rgba(75, 63, 214, .18);
+  }
 
-        .tag:hover {
-            background: #e9ecef;
-        }
+  .field-error textarea,
+  .field-error input[type="text"] { border-color: #C2334D; }
 
-        .tag.selected {
-            background: linear-gradient(135deg, #5dade2 0%, #48c9b0 100%);
-            color: white;
-            border-color: #5dade2;
-        }
+  .error-msg {
+    display: none;
+    color: #B02A43;
+    font-size: 0.875rem;
+    margin-top: 8px;
+  }
+  .field-error .error-msg { display: block; }
 
-        .output-section {
-            background: #f8f9fa;
-            border: 2px dashed #dee2e6;
-            min-height: 200px;
-            padding: 20px;
-            border-radius: 10px;
-            font-family: 'Poppins', sans-serif;
-            white-space: pre-wrap;
-            line-height: 1.6;
-        }
+  .suggestions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-top: 12px;
+    font-size: 0.875rem;
+    color: var(--slate);
+  }
+  .suggestions span { margin-right: 2px; }
+  .suggestions button {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font: inherit;
+    font-weight: 500;
+    color: var(--ink);
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-radius: 999px;
+    padding: 5px 13px 5px 9px;
+    box-shadow: 0 1px 0 var(--rule);
+    cursor: pointer;
+    transition: background .15s ease, color .15s ease, border-color .15s ease;
+  }
+  .suggestions button svg { width: 14px; height: 14px; color: var(--violet); flex: none; }
+  .suggestions button:hover { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .suggestions button:hover svg { color: var(--highlight); }
 
-        .loading {
-            display: none;
-            text-align: center;
-            color: #6c757d;
-            font-style: italic;
-        }
+  /* Rule toggles */
+  .rules { display: grid; gap: 8px; }
 
-        .two-column {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 30px;
-        }
+  .rule {
+    display: grid;
+    grid-template-columns: 20px minmax(0, 1fr);
+    gap: 12px;
+    align-items: start;
+    text-align: left;
+    width: 100%;
+    font: inherit;
+    color: inherit;
+    background: transparent;
+    border: 1px solid var(--rule);
+    border-radius: 8px;
+    padding: 11px 14px;
+    cursor: pointer;
+    transition: background .15s ease, border-color .15s ease;
+  }
+  .rule:hover { border-color: #B9BCCB; }
+  .rule[aria-pressed="true"] { background: var(--paper); border-color: var(--ink); }
 
-        @media (max-width: 768px) {
-            .two-column {
-                grid-template-columns: 1fr;
-            }
-            
-            .header h1 {
-                font-size: 2rem;
-            }
-            
-            .main-content {
-                padding: 20px;
-            }
-        }
+  .rule-box {
+    width: 20px; height: 20px;
+    margin-top: 1px;
+    border: 1.5px solid #9A9DB0;
+    border-radius: 5px;
+    display: grid;
+    place-items: center;
+  }
+  .rule[aria-pressed="true"] .rule-box { background: var(--ink); border-color: var(--ink); }
+  .rule-box svg { width: 12px; height: 12px; opacity: 0; }
+  .rule[aria-pressed="true"] .rule-box svg { opacity: 1; }
 
-        .help-text {
-            font-size: 13px;
-            color: #6c757d;
-            margin-top: 8px;
-            font-style: italic;
-        }
+  .rule-name { font-weight: 600; display: block; }
+  .rule-desc { color: var(--slate); font-size: 0.875rem; display: block; }
 
-        .example-scenarios {
-            background: #e8f4fd;
-            border-left: 4px solid #4facfe;
-            padding: 15px;
-            margin-top: 15px;
-            border-radius: 0 10px 10px 0;
-        }
+  /* ---------- Prompt sheet ---------- */
+  .sheet-wrap {
+    position: sticky;
+    top: 24px;
+  }
 
-        .example-scenarios h4 {
-            color: #2c3e50;
-            margin-bottom: 10px;
-        }
+  .sheet {
+    background: var(--paper);
+    border-radius: 12px;
+    box-shadow: 0 1px 0 var(--rule), 0 18px 40px -18px rgba(31, 29, 69, .28);
+    display: flex;
+    flex-direction: column;
+    max-height: calc(100vh - 48px);
+  }
 
-        .example-scenarios ul {
-            list-style-type: none;
-            padding-left: 0;
-        }
+  .sheet-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 18px 22px;
+    border-bottom: 1px solid var(--rule);
+  }
 
-        .example-scenarios li {
-            padding: 5px 0;
-            color: #495057;
-        }
+  .sheet-head h2 {
+    font-family: var(--display);
+    font-weight: 500;
+    font-size: 1.25rem;
+    letter-spacing: -0.01em;
+  }
+  .sheet-head p {
+    color: var(--slate);
+    font-size: 0.875rem;
+  }
 
-        .example-scenarios li:before {
-            content: "→ ";
-            color: #4facfe;
-            font-weight: bold;
-        }
+  .copy-btn {
+    flex: none;
+    font: inherit;
+    font-weight: 600;
+    font-size: 0.9375rem;
+    color: #fff;
+    background: var(--violet);
+    border: none;
+    border-radius: 8px;
+    padding: 11px 18px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: background .15s ease;
+  }
+  .copy-btn:hover { background: var(--violet-dark); }
+  .copy-btn[aria-disabled="true"] {
+    background: #C9CBD8;
+    color: #fff;
+    cursor: not-allowed;
+  }
+  .copy-btn svg { width: 16px; height: 16px; }
+  .copy-btn.is-copied { background: var(--ink); }
 
-        .api-notice {
-            background: #fff3cd;
-            border: 1px solid #ffeaa7;
-            border-radius: 10px;
-            padding: 15px;
-            margin-bottom: 20px;
-            color: #856404;
-        }
+  .prompt {
+    font-family: var(--mono);
+    font-size: 0.8125rem;
+    line-height: 1.75;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    padding: 22px 22px 28px;
+    overflow-y: auto;
+    flex: 1 1 auto;
+    min-height: 0;
+  }
 
-        .api-notice h4 {
-            margin-bottom: 10px;
-            color: #856404;
-        }
+  .prompt mark {
+    color: inherit;
+    background: linear-gradient(transparent 8%, var(--highlight) 8%, var(--highlight) 92%, transparent 92%);
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+    padding: 0 2px;
+    border-radius: 2px;
+  }
 
-        .prompt-builder {
-            background: #f8f9fa;
-            border-radius: 10px;
-            padding: 15px;
-            margin-top: 15px;
-            font-family: 'Courier New', monospace;
-            font-size: 13px;
-            border: 1px solid #dee2e6;
-        }
+  .prompt mark.flash { animation: flash .9s ease-out; }
+  @keyframes flash {
+    from { background-color: var(--highlight); box-shadow: 0 0 0 4px var(--highlight-soft); }
+    to { box-shadow: 0 0 0 0 transparent; }
+  }
 
-        .prompt-builder h4 {
-            font-family: 'Segoe UI', sans-serif;
-            margin-bottom: 10px;
-            color: #495057;
-        }
-    </style>
+  .prompt .gap {
+    color: var(--slate);
+    border: 1px dashed #B9BCCB;
+    border-radius: 4px;
+    padding: 0 6px;
+    font-style: italic;
+  }
+
+  .sheet-foot {
+    padding: 14px 22px;
+    border-top: 1px solid var(--rule);
+    font-size: 0.875rem;
+    color: var(--slate);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .key-swatch {
+    width: 22px; height: 12px;
+    background: var(--highlight);
+    border-radius: 2px;
+    flex: none;
+  }
+
+  .visually-hidden {
+    position: absolute !important;
+    width: 1px; height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  /* ---------- Responsive ---------- */
+  @media (max-width: 920px) {
+    .masthead { grid-template-columns: 1fr; padding: 20px 20px 16px; }
+    .bench { grid-template-columns: 1fr; gap: 32px; padding: 0 20px 48px; }
+    .sheet-wrap { position: static; }
+    .sheet { max-height: none; }
+    .prompt { max-height: 70vh; }
+  }
+
+  @media (max-width: 480px) {
+    .sheet-head { flex-direction: column; align-items: stretch; }
+    .copy-btn { justify-content: center; }
+    .step { grid-template-columns: 28px minmax(0, 1fr); column-gap: 10px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+</style>
 </head>
 <body>
-    <div class="container">
-        <div class="header">
-            <h1>AI Scenario Modifier: Prompt Generator</h1>
-            <p>Transform scenarios while preserving core messages and lessons</p>
+
+<header class="masthead">
+  <h1 class="product"><span class="product-mark" aria-hidden="true"></span>Springpod Scenario Modifier</h1>
+</header>
+
+<main class="bench">
+  <form id="form" novalidate aria-label="Scenario details">
+    <ol class="steps">
+      <li class="step" id="step-original">
+        <span class="step-num" aria-hidden="true">1</span>
+        <div>
+          <label for="originalScenario">Original scenario</label>
+          <p class="hint" id="originalHint">The full text you want to adapt, exactly as it is now.</p>
+          <textarea id="originalScenario" aria-describedby="originalHint originalError" placeholder="You’ve just started as a junior analyst and your manager asks you to…"></textarea>
+          <p class="error-msg" id="originalError">Paste the original scenario to build the prompt.</p>
         </div>
+      </li>
 
-        <div class="main-content">
-            <div class="api-notice">
-                <h4>Info</h4>
-                <p>This tool generates structured prompts that you can use with ChatGPT, Claude, or any AI assistant. Copy the generated prompt and paste it into your preferred AI tool for actual content modification.</p>
-            </div>
-
-            <div class="two-column">
-                <div>
-                    <div class="section">
-                        <h3><span class="icon">1</span>Original Scenario</h3>
-                        <textarea id="originalScenario" placeholder="Paste your original scenario text here."></textarea>
-                        <div class="help-text">Enter the original scenario text that you want to modify</div>
-                    </div>
-
-                    <div class="section">
-                        <h3><span class="icon">2</span>New Scenario Context</h3>
-                        <input type="text" id="newScenario" placeholder="Example: Starting as a new Barkeep, Engineer, Financial analyst etc">
-                        <div class="help-text">Specify the new context/industry you want to adapt the scenario to</div>
-                        
-                        
-                        
-                    </div>
-
-                    <div class="section">
-                        <h3><span class="icon">3</span>Content Rules</h3>
-                        <div class="tags" id="contentRules">
-                            <div class="tag" data-rule="preserve-lessons">Preserve Core Lessons</div>
-                            <div class="tag" data-rule="adapt-examples">Adapt Examples</div>
-                            <div class="tag" data-rule="keep-structure">Keep Structure</div>
-                            <div class="tag" data-rule="maintain-tone">Maintain Tone</div>
-                            <div class="tag" data-rule="update-terminology">Update Terminology</div>
-                        </div>
-                        <div class="help-text">Select which content modification rules to apply</div>
-                    </div>
-
-                    <div class="section">
-                        <h3><span class="icon">4</span>Preserve Unchanged</h3>
-                        <textarea id="preserveText" placeholder="Enter specific sentences or phrases that should remain exactly the same."></textarea>
-                        <div class="help-text">Specify exact text that should not be changed (one per line)</div>
-                    </div>
-                </div>
-
-                <div>
-                    <div class="section">
-                        <h3><span class="icon">5</span>AI Prompt Generator</h3>
-                        <div class="output-section" id="outputSection">
-                            <div class="loading" id="loadingIndicator">
-                                Generating your custom AI prompt.
-                            </div>
-                            <div id="outputText">Your AI prompt will appear here. Copy it and use with ChatGPT, Claude, or any AI assistant.</div>
-                        </div>
-                        <button class="button" id="generateButton">Generate AI Prompt</button>
-                        <button class="button" id="copyButton" style="background: #28a745; margin-top: 10px; display: none;">📋 Copy Prompt</button>
-                    </div>
-
-                    <div class="section">
-                        <h3><span class="icon">6</span>How to Use</h3>
-                        <div style="font-size: 14px; color: #495057; line-height: 1.6;">
-                            <ol style="padding-left: 20px;">
-                                <li><strong>Fill out the form:</strong> Add your original scenario, new context, and preservation rules</li>
-                                <li><strong>Generate prompt:</strong> Click the button to create a customized AI prompt</li>
-                                <li><strong>Copy prompt:</strong> Use the copy button to get the prompt</li>
-                                <li><strong>Use with AI:</strong> Paste into ChatGPT, Claude, or any AI assistant</li>
-                                <li><strong>Get results:</strong> The AI will modify your scenario according to your specifications</li>
-                            </ol>
-                        </div>
-                    </div>
-                </div>
-            </div>
+      <li class="step" id="step-context">
+        <span class="step-num" aria-hidden="true">2</span>
+        <div>
+          <label for="newScenario">New role or setting</label>
+          <p class="hint" id="contextHint">Who the scenario should be about now.</p>
+          <input type="text" id="newScenario" aria-describedby="contextHint contextError" placeholder="A first-week trainee nurse on a busy ward" autocomplete="off">
+          <p class="error-msg" id="contextError">Say which role or setting to adapt the scenario to.</p>
+          <div class="suggestions" aria-label="Examples">
+            <span>Try:</span>
+            <button type="button"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M7 2.5v9M2.5 7h9"/></svg>Graduate civil engineer</button>
+            <button type="button"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M7 2.5v9M2.5 7h9"/></svg>Trainee financial analyst</button>
+          </div>
         </div>
+      </li>
+
+      <li class="step" id="step-rules">
+        <span class="step-num" aria-hidden="true">3</span>
+        <div>
+          <span class="label" id="rulesLabel">What the AI should do</span>
+          <p class="hint">Each choice adds one instruction to the prompt.</p>
+          <div class="rules" id="contentRules" role="group" aria-labelledby="rulesLabel">
+            <button type="button" class="rule" data-rule="preserve-lessons" aria-pressed="false">
+              <span class="rule-box" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none" stroke="#fff" stroke-width="2"><path d="M2 6.5 5 9l5-6"/></svg></span>
+              <span><span class="rule-name">Keep the core lessons</span><span class="rule-desc">Learning objectives and principles stay exactly the same.</span></span>
+            </button>
+            <button type="button" class="rule" data-rule="adapt-examples" aria-pressed="false">
+              <span class="rule-box" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none" stroke="#fff" stroke-width="2"><path d="M2 6.5 5 9l5-6"/></svg></span>
+              <span><span class="rule-name">Swap in new examples</span><span class="rule-desc">Examples and details change to fit the new role.</span></span>
+            </button>
+            <button type="button" class="rule" data-rule="keep-structure" aria-pressed="false">
+              <span class="rule-box" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none" stroke="#fff" stroke-width="2"><path d="M2 6.5 5 9l5-6"/></svg></span>
+              <span><span class="rule-name">Keep the structure</span><span class="rule-desc">Same paragraphs, order and sentence flow.</span></span>
+            </button>
+            <button type="button" class="rule" data-rule="maintain-tone" aria-pressed="false">
+              <span class="rule-box" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none" stroke="#fff" stroke-width="2"><path d="M2 6.5 5 9l5-6"/></svg></span>
+              <span><span class="rule-name">Keep the tone</span><span class="rule-desc">Same voice, style and level of formality.</span></span>
+            </button>
+            <button type="button" class="rule" data-rule="update-terminology" aria-pressed="false">
+              <span class="rule-box" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none" stroke="#fff" stroke-width="2"><path d="M2 6.5 5 9l5-6"/></svg></span>
+              <span><span class="rule-name">Use the new field’s terms</span><span class="rule-desc">Jargon is replaced with the new industry’s equivalents.</span></span>
+            </button>
+          </div>
+        </div>
+      </li>
+
+      <li class="step" id="step-preserve">
+        <span class="step-num" aria-hidden="true">4</span>
+        <div>
+          <label for="preserveText">Text to keep word for word <span class="optional">optional</span></label>
+          <p class="hint" id="preserveHint">One sentence or phrase per line. The AI won’t change these.</p>
+          <textarea id="preserveText" aria-describedby="preserveHint" placeholder="Remember: there’s no single right answer."></textarea>
+        </div>
+      </li>
+    </ol>
+  </form>
+
+  <section class="sheet-wrap" aria-labelledby="sheetTitle">
+    <div class="sheet">
+      <div class="sheet-head">
+        <div>
+          <h2 id="sheetTitle">Your prompt</h2>
+          <p id="sheetStatus">Fill in steps 1 and 2 to finish it.</p>
+        </div>
+        <button type="button" class="copy-btn" id="copyButton" aria-disabled="true" aria-describedby="sheetStatus">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="1.5"/><path d="M11 5V3.5A1.5 1.5 0 0 0 9.5 2h-6A1.5 1.5 0 0 0 2 3.5v6A1.5 1.5 0 0 0 3.5 11H5"/></svg>
+          <span id="copyLabel">Copy prompt</span>
+        </button>
+      </div>
+      <div class="prompt" id="outputText" tabindex="0" aria-label="Generated prompt"></div>
+      <div class="sheet-foot"><span class="key-swatch" aria-hidden="true"></span>Highlighted text is what you entered.</div>
     </div>
+    <p class="visually-hidden" aria-live="polite" id="liveRegion"></p>
+  </section>
+</main>
 
-    <script>
-        // Initialize variables
-        let selectedRules = new Set();
-        
-        // Rule selection handling
-        document.getElementById('contentRules').addEventListener('click', function(e) {
-            if (e.target.classList.contains('tag')) {
-                const rule = e.target.dataset.rule;
-                if (selectedRules.has(rule)) {
-                    selectedRules.delete(rule);
-                    e.target.classList.remove('selected');
-                } else {
-                    selectedRules.add(rule);
-                    e.target.classList.add('selected');
-                }
-            }
-        });
+<script>
+  const $ = id => document.getElementById(id);
+  const originalEl = $('originalScenario');
+  const contextEl = $('newScenario');
+  const preserveEl = $('preserveText');
+  const output = $('outputText');
+  const copyBtn = $('copyButton');
+  const copyLabel = $('copyLabel');
+  const status = $('sheetStatus');
+  const live = $('liveRegion');
 
-        // Set default rules
-        ['preserve-lessons', 'adapt-examples', 'keep-structure'].forEach(rule => {
-            selectedRules.add(rule);
-            document.querySelector(`[data-rule="${rule}"]`).classList.add('selected');
-        });
+  const RULES = {
+    'preserve-lessons': 'PRESERVE: Keep all core lessons, principles, and learning objectives exactly the same',
+    'adapt-examples': 'ADAPT: Change specific examples, industry terms, and context-specific details to fit the new scenario',
+    'keep-structure': 'STRUCTURE: Maintain the same paragraph structure, sentence flow, and overall organization',
+    'maintain-tone': 'TONE: Keep the same writing style, formality level, and voice throughout',
+    'update-terminology': 'TERMINOLOGY: Replace industry-specific terms with equivalent terms from the new context'
+  };
+  const ruleOrder = Object.keys(RULES);
+  const selectedRules = new Set(['preserve-lessons', 'adapt-examples', 'keep-structure']);
 
-        // Generate button handler
-        document.getElementById('generateButton').addEventListener('click', function() {
-            const originalScenario = document.getElementById('originalScenario').value.trim();
-            const newScenario = document.getElementById('newScenario').value.trim();
-            const preserveText = document.getElementById('preserveText').value.trim();
+  // ----- Rules -----
+  document.querySelectorAll('.rule').forEach(btn => {
+    btn.setAttribute('aria-pressed', selectedRules.has(btn.dataset.rule));
+    btn.addEventListener('click', () => {
+      const r = btn.dataset.rule;
+      selectedRules.has(r) ? selectedRules.delete(r) : selectedRules.add(r);
+      btn.setAttribute('aria-pressed', selectedRules.has(r));
+      render();
+    });
+  });
 
-            if (!originalScenario || !newScenario) {
-                alert('Please provide both the original scenario and new scenario context.');
-                return;
-            }
+  // ----- Suggestions -----
+  document.querySelectorAll('.suggestions button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      contextEl.value = btn.textContent.trim();
+      contextEl.focus();
+      render('context');
+    });
+  });
 
-            generateAIPrompt(originalScenario, newScenario, preserveText, selectedRules);
-        });
+  // ----- Prompt building -----
+  // Returns an array of segments: strings are fixed text, {user} is entered text, {gap} is a missing field.
+  function buildSegments(original, newContext, preserve) {
+    const s = [];
+    const ctx = newContext ? { user: newContext, key: 'context' } : { gap: 'new role or setting' };
 
-        // Copy button handler
-        document.getElementById('copyButton').addEventListener('click', function() {
-            const outputText = document.getElementById('outputText').textContent;
-            navigator.clipboard.writeText(outputText).then(function() {
-                const button = document.getElementById('copyButton');
-                const originalText = button.textContent;
-                button.textContent = '✅ Copied!';
-                setTimeout(() => {
-                    button.textContent = originalText;
-                }, 2000);
-            });
-        });
+    s.push('I need you to modify a scenario by adapting it to a new context while following specific preservation rules.\n\n**ORIGINAL SCENARIO:**\n"');
+    s.push(original ? { user: original, key: 'original' } : { gap: 'original scenario' });
+    s.push('"\n\n**NEW CONTEXT:**\nAdapt this scenario for: ', ctx, '\n\n**MODIFICATION RULES:**');
 
-        function generateAIPrompt(original, newContext, preserve, rules) {
-            // Show loading
-            document.getElementById('loadingIndicator').style.display = 'block';
-            document.getElementById('outputText').style.display = 'none';
-            document.getElementById('copyButton').style.display = 'none';
-            document.getElementById('generateButton').disabled = true;
+    ruleOrder.filter(r => selectedRules.has(r)).forEach(r => s.push('\n- ' + RULES[r]));
 
-            // Generate the AI prompt
-            setTimeout(() => {
-                const prompt = buildAIPrompt(original, newContext, preserve, rules);
-                
-                // Hide loading and show result
-                document.getElementById('loadingIndicator').style.display = 'none';
-                document.getElementById('outputText').style.display = 'block';
-                document.getElementById('outputText').textContent = prompt;
-                document.getElementById('copyButton').style.display = 'block';
-                document.getElementById('generateButton').disabled = false;
-            }, 1000);
-        }
+    const lines = preserve.split('\n').map(l => l.trim()).filter(Boolean);
+    if (lines.length) {
+      s.push('\n\n**KEEP EXACTLY UNCHANGED:**\nThe following text must remain word-for-word identical:');
+      lines.forEach(l => s.push('\n- "', { user: l, key: 'preserve' }, '"'));
+    }
 
-        function buildAIPrompt(original, newContext, preserve, rules) {
-            const preserveLines = preserve.split('\n').filter(line => line.trim());
-            const rulesArray = Array.from(rules);
-            
-            let prompt = `I need you to modify a scenario by adapting it to a new context while following specific preservation rules.
+    s.push('\n\n**INSTRUCTIONS:**\n1. Read the original scenario carefully to understand its core message and purpose\n2. Adapt all context-specific elements (industry, terminology, examples) to fit "',
+      ctx,
+      '"\n3. Ensure the fundamental lessons and principles remain intact\n4. Keep any specified text exactly unchanged\n5. Make sure the adapted scenario is realistic and relevant to the new context\n6. Maintain the same level of detail and complexity as the original\n7. Do not use em dashes (—) or en dashes (–); rewrite sentences to avoid them completely\n\nPlease provide the modified scenario now without any other extra context');
+    return s;
+  }
 
-**ORIGINAL SCENARIO:**
-"${original}"
+  const toText = segs => segs.map(x => typeof x === 'string' ? x : (x.user ?? `[${x.gap}]`)).join('');
 
-**NEW CONTEXT:**
-Adapt this scenario for: ${newContext}
+  let currentText = '';
+  let ready = false;
 
-**MODIFICATION RULES:**`;
+  function render(changedKey) {
+    const original = originalEl.value.trim();
+    const ctx = contextEl.value.trim();
+    const segs = buildSegments(original, ctx, preserveEl.value);
 
-            // Add rules
-            rulesArray.forEach(rule => {
-                switch(rule) {
-                    case 'preserve-lessons':
-                        prompt += '\n- PRESERVE: Keep all core lessons, principles, and learning objectives exactly the same';
-                        break;
-                    case 'adapt-examples':
-                        prompt += '\n- ADAPT: Change specific examples, industry terms, and context-specific details to fit the new scenario';
-                        break;
-                    case 'keep-structure':
-                        prompt += '\n- STRUCTURE: Maintain the same paragraph structure, sentence flow, and overall organization';
-                        break;
-                    case 'maintain-tone':
-                        prompt += '\n- TONE: Keep the same writing style, formality level, and voice throughout';
-                        break;
-                    case 'update-terminology':
-                        prompt += '\n- TERMINOLOGY: Replace industry-specific terms with equivalent terms from the new context';
-                        break;
-                }
-            });
+    output.replaceChildren(...segs.map(x => {
+      if (typeof x === 'string') return document.createTextNode(x);
+      const el = document.createElement(x.user != null ? 'mark' : 'span');
+      if (x.user != null) {
+        el.textContent = x.user;
+        if (changedKey && x.key === changedKey && !reduceMotion) el.classList.add('flash');
+      } else {
+        el.className = 'gap';
+        el.textContent = x.gap;
+      }
+      return el;
+    }));
 
-            // Add preserve unchanged section
-            if (preserveLines.length > 0) {
-                prompt += '\n\n**KEEP EXACTLY UNCHANGED:**\nThe following text must remain word-for-word identical:';
-                preserveLines.forEach(line => {
-                    if (line.trim()) {
-                        prompt += `\n- "${line.trim()}"`;
-                    }
-                });
-            }
+    currentText = toText(segs);
+    ready = Boolean(original && ctx);
+    copyBtn.setAttribute('aria-disabled', String(!ready));
+    $('step-original').classList.toggle('is-done', !!original);
+    $('step-context').classList.toggle('is-done', !!ctx);
+    $('step-rules').classList.toggle('is-done', selectedRules.size > 0);
+    $('step-preserve').classList.toggle('is-done', !!preserveEl.value.trim());
 
-            prompt += `\n\n**INSTRUCTIONS:**
-1. Read the original scenario carefully to understand its core message and purpose
-2. Adapt all context-specific elements (industry, terminology, examples) to fit "${newContext}"
-3. Ensure the fundamental lessons and principles remain intact
-4. Keep any specified text exactly unchanged
-5. Make sure the adapted scenario is realistic and relevant to the new context
-6. Maintain the same level of detail and complexity as the original
-7. Do not use em dashes (—) or en dashes (–); rewrite sentences to avoid them completely
+    if (original) $('step-original').classList.remove('field-error');
+    if (ctx) $('step-context').classList.remove('field-error');
 
-Please provide the modified scenario now without any other extra context`;
+    const missing = [!original && '1', !ctx && '2'].filter(Boolean);
+    status.textContent = ready
+      ? `Ready to copy. ${currentText.split(/\s+/).length} words.`
+      : `Fill in step${missing.length > 1 ? 's' : ''} ${missing.join(' and ')} to finish it.`;
+  }
 
-            return prompt;
-        }
-    </script>
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let typingTimer;
+  [[originalEl, 'original'], [contextEl, 'context'], [preserveEl, 'preserve']].forEach(([el, key]) => {
+    el.addEventListener('input', () => {
+      render();
+      clearTimeout(typingTimer);
+      typingTimer = setTimeout(() => render(key), 500);
+    });
+  });
+
+  // ----- Copy -----
+  copyBtn.addEventListener('click', async () => {
+    if (!ready) {
+      const firstMissing = !originalEl.value.trim() ? originalEl : contextEl;
+      if (!originalEl.value.trim()) $('step-original').classList.add('field-error');
+      if (!contextEl.value.trim()) $('step-context').classList.add('field-error');
+      firstMissing.focus();
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(currentText);
+    } catch {
+      const range = document.createRange();
+      range.selectNodeContents(output);
+      const sel = getSelection(); sel.removeAllRanges(); sel.addRange(range);
+      document.execCommand('copy');
+      sel.removeAllRanges();
+    }
+    copyBtn.classList.add('is-copied');
+    copyLabel.textContent = 'Copied';
+    live.textContent = 'Prompt copied. Paste it into your AI assistant.';
+    setTimeout(() => {
+      copyBtn.classList.remove('is-copied');
+      copyLabel.textContent = 'Copy prompt';
+    }, 2000);
+  });
+
+  render();
+</script>
+
 <!-- Google tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-GGQDB5LVG4"></script>
 <script>
   window.dataLayer = window.dataLayer || [];
   function gtag(){dataLayer.push(arguments);}
   gtag('js', new Date());
-
   gtag('config', 'G-GGQDB5LVG4');
 </script>
 </body>
